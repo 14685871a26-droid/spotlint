@@ -94,7 +94,7 @@ dialog::backdrop{background:#17162688}
 .consent input{width:18px;flex:none;height:18px;margin:2px 0;accent-color:var(--accent)}
 #submit{width:100%}
 #submit:disabled{display:flex;opacity:.7}
-#toast:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#171626;color:white;padding:12px 18px;border-radius:12px;max-width:90%;width:max-content}
+#toast:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#171626;color:white;padding:12px 18px;border-radius:12px;max-width:90%;width:max-content;pointer-events:none}
 .jump{display:none}
 @media(max-width:960px){.wrap{width:95%}.grid{gap:16px}.card:not(.report){padding:18px}.heading{gap:6px}.small{padding:6px}.export button{padding-inline:6px}.intro .actions{flex-shrink:0}}
 @media(max-width:840px){.wrap{width:min(94%,620px)}.grid{grid-template-columns:100%}.jump{display:flex;grid-row:1}.private,.intro .actions svg{display:none}.logo{margin-right:auto}.intro{margin:24px 0 16px;align-items:start;flex-direction:column;gap:12px}.intro .actions{width:100%;justify-content:flex-end}.intro .actions button{min-height:36px}.heading{flex-wrap:wrap}.intro p{font-size:.95rem}header .wrap{gap:6px;height:64px}.logo{font-size:1.25rem;gap:6px}.logo img{width:32px;height:32px}.soft{padding-inline:10px}.row:not(.heading){gap:8px}footer{flex-wrap:wrap}#share{margin-left:0}.heading .actions{gap:0}.edit .card+.card{margin-top:16px}}
@@ -229,13 +229,35 @@ function captions(raw) {
   return {items,bad:bad||!items.length};
 }
 const token=c=>c&&/[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{N}_]/u.test(c);
-function find(text,needle,exact=false) {
-  const escaped=clean(needle).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const hanSpace=/(?<=\p{Script=Han}) (?=\p{Script=Han})/gu;
+// Cue offsets refer to the original text. Restore positions on both sides of a wrapped match.
+function originalHit(text,gaps,start,length){
+  let end=start+length;
+  for(const index of gaps){
+    if(index>=end)break;
+    if(index<=start)start++;
+    end++;
+  }
+  return {pos:start,value:text.slice(start,end)};
+}
+function findTerm(cache,text,needle,exact=false) {
+  let target=clean(needle),source=text,gaps;
+  if(!exact&&/\p{Script=Han} ?\p{Script=Han}/u.test(target)){
+    target=target.replace(hanSpace,'');
+    if(!cache.has(text)){
+      const offsets=[];
+      const joined=text.replace(hanSpace,(_,index)=>{offsets.push(index);return ''});
+      cache.set(text,{source:joined,gaps:offsets});
+    }
+    ({source,gaps}=cache.get(text));
+  }
+  const escaped=target.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const pattern=new RegExp(escaped,exact?'gu':'giu');
-  for(const match of text.matchAll(pattern)){
-    const left=text[match.index-1],right=text[match.index+match[0].length];
+  for(const match of source.matchAll(pattern)){
+    const left=source[match.index-1],right=source[match.index+match[0].length];
     if((token(match[0][0])&&token(left))||(token(match[0].at(-1))&&token(right))) continue;
     if(exact&&(left==='-'||right==='-')) continue;
+    if(gaps?.length)return originalHit(text,gaps,match.index,match[0].length);
     return {pos:match.index,value:match[0]};
   }
   return null;
@@ -293,6 +315,9 @@ function check(input) {
   }
   if(bad)add('format','review');
   const speech=withoutUrls(script);
+  // Reuse the same offsets for up to 20 prohibited terms, then discard the input.
+  const wrapped=new Map();
+  const find=(text,needle,exact)=>findTerm(wrapped,text,needle,exact);
   const brand=b.brand?find(speech,b.brand):null;
   if(b.brand)add('brand',brand?'pass':'fail',b.brand,brand);
   if(b.deadline){
@@ -317,7 +342,7 @@ function check(input) {
   if(b.avoid){
     const flagged=[];
     for(const term of new Set(b.avoid.split(/\r?\n/).map(clean).filter(Boolean))){
-      const spoken=find(script,term),written=find(desc,term);
+      const spoken=find(script,term),written=!spoken&&find(desc,term);
       if(spoken||written)flagged.push([term,spoken||written,spoken?'transcript':'description']);
     }
     if(!flagged.length)add('avoid',script||desc?'pass':'review',b.avoid);
@@ -348,6 +373,8 @@ const errors={seconds:['Use a whole number from 0 to 86400.','限时应为 0 到
 const demo=Object.fromEntries(keys.map(k=>[k,$(k).value]));
 labels.rules+=' Words inside a URL do not count as spoken mentions. Similar variants of codes with digits are flagged for manual review in both fields.';
 cn.rules+=' 链接中的文字不算作口播。含数字的优惠码若有相似拼写，会在脚本和简介中提示复核。';
+labels.rules+=' For brands, required phrases and avoided terms, spaces and line breaks between Chinese characters are ignored.';
+cn.rules+=' 匹配品牌、必读内容和禁用词时，忽略汉字之间的空格与换行。时间取首条匹配字幕的起点。';
 labels.pitch='One custom checklist, a double-click offline checker for up to 100 scripts per batch, plus branded PDF and CSV exports. Confirm scope before purchase.';
 cn.pitch='包含一份定制检查清单、双击即用的本地批量检查工具、带项目名的打印报告与 CSV 导出。每批最多 100 份字幕，购买前双方确认范围。';
 const chinese={...demo,phrase:'本期由',transcript:demo.transcript.replace('This ride is sponsored by Northwave.','本期由 Northwave 赞助。').replace('Save 20% with code TRAIL2O.','使用优惠码 TRAIL2O，享受八折优惠。'),description:'冬季骑行装备清单。使用 TRAIL20 享八折。'};
@@ -355,10 +382,16 @@ const value=()=>Object.fromEntries(keys.map(k=>[k,$(k).value]));
 const text=(tag,content)=>{const el=document.createElement(tag);el.textContent=content;return el};
 const set=data=>{for(const key of keys)if(Object.hasOwn(data,key))$(key).value=data[key]};
 let isDemo=true,rows=[],noticeTimer,renderTimer;
+function dismissNotice(){
+  clearTimeout(noticeTimer);
+  if($('toast').textContent)$('toast').textContent='';
+}
+document.addEventListener('pointerdown',dismissNotice);
+document.addEventListener('keydown',dismissNotice);
 function notify(message){
   $('toast').textContent=message;
   clearTimeout(noticeTimer);
-  noticeTimer=setTimeout(()=>$('toast').textContent='',4200);
+  noticeTimer=setTimeout(dismissNotice,4200);
 }
 function track(){}
 function translate(){
@@ -391,10 +424,11 @@ function explain(r){
 function locate(row){
   const box=$(row.source);
   box.focus();const raw=box.value;
-  const pos=raw.indexOf(row.value,row.rawStart);
-  const next=raw.indexOf('-->',row.rawStart);
-  if(pos>=0&&(next<0||pos<next))box.setSelectionRange(pos,pos+row.value.length);
-  else box.setSelectionRange(row.rawStart,Math.min(raw.length,row.rawStart+row.value.length+1));
+  const cue=raw.slice(row.rawStart).split(/\n[ \t]*\n/,1)[0];
+  const pos=cue.indexOf(row.value);
+  // A wrapped phrase may span two cues. Select the first cue without its timing row.
+  if(pos>=0)box.setSelectionRange(row.rawStart+pos,row.rawStart+pos+row.value.length);
+  else box.setSelectionRange(row.rawStart+cue.search(/\S/),row.rawStart+cue.trimEnd().length);
   box.scrollIntoView({block:'center'});
 }
 let undo=null;
@@ -519,6 +553,7 @@ $('load').onclick=()=>$('json').click();
 for(const name of ['file','json'])$(name).onchange=async e=>{
   const file=e.target.files[0];e.target.value='';
   if(!file)return;
+  dismissNotice();
   const json=name==='json';
   try{
     if(file.size>(json?16384:maxText))throw Error('size');
