@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en" data-offline><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpotLint — Check sponsor reads, promo codes &amp; links</title>
+<link rel="canonical" href="https://14685871a26-droid.github.io/spotlint/">
+<meta name="description" content="Check sponsored video scripts, SRT and VTT captions against a creator brief. Find incorrect codes, missing mentions and late reads locally. Free, no signup.">
+<meta name="theme-color" content="#f5f6fa"><meta property="og:title" content="SpotLint · Sponsor read checker"><meta property="og:description" content="Catch the wrong promo code before you send a cut to your sponsor. Check captions and copy on your device.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTIiIGZpbGw9IiM2MTNiZWEiLz48cGF0aCBkPSJNOSAxNVY5aDhtMTQgMTZ2NmgtOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGNkNWZmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Im0xMSAyMSA2IDYgMTItMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg=="><style>:root{font:100%/1.48 "Segoe UI",Arial,"Microsoft YaHei",sans-serif;color:#171626;background:#f5f6fa;--accent:#603be0;--line:#e3e3ec;--muted:#58586f;--paper:white}
+.state{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#checks>p{margin:18px 0}
+#link{min-height:45px;field-sizing:content;overflow-wrap:anywhere}
+#undoBar{border-bottom:1px solid var(--line);padding:4px 16px}
+#saveCopy{margin-top:14px}
+.repair{margin-top:10px;font-size:.875rem;text-align:left;padding:6px 10px;color:#5731ca;min-height:36px;word-break:break-word;max-width:100%}
+@media print{#undoBar,.repair{display:none!important}}
+@media print{.state{position:static;clip-path:none;width:auto;height:auto;overflow:visible;text-transform:uppercase}}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,blockquote{margin:0}
+[hidden]{display:none!important}
+.wrap{width:min(1160px,92%);margin:auto}
+.row,.actions,.logo,button,h2,.private,a,article,.meter,.consent{display:flex;align-items:center;gap:8px}
+.row{justify-content:space-between;gap:16px}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap{height:74px}
+.logo{font-size:1.44rem;letter-spacing:-.05em;font-weight:750;gap:10px}
+.private{margin-left:auto;font-size:.875rem;color:var(--muted);margin-right:10px}
+.private svg{color:#08795e}
+button,a,input,textarea,select{font:inherit;color:inherit;min-width:0}
+button,a{font-size:.9rem;cursor:pointer;justify-content:center;line-height:1.3;font-weight:600;background:white;border-radius:10px;border:1px solid #d9d9e7;min-height:42px;padding:9px 16px;text-decoration:none}
+button:hover,a:hover{background:#f4f2ff;border-color:#bab2e4}
+:focus-visible{outline:3px solid #a897fb;outline-offset:2px}
+button:disabled{display:none}
+.flat,a{background:transparent;border-color:transparent;padding-inline:8px;color:var(--muted)}
+.soft,.badge,.time{background:#f0ecff;color:#5233c4;border-color:transparent}
+.primary,.jump{background:var(--accent);color:white;border-color:transparent}
+.primary:hover,.jump:hover{background:#4b26bd}
+svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.intro{margin:36px 0 26px}
+h1{letter-spacing:-.04em;font-size:clamp(1.8rem,3vw,2.35rem);line-height:1.15}
+p{color:var(--muted);overflow-wrap:anywhere}
+.intro p{margin-top:9px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:24px}
+.card,dialog{border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 16px #24244406;background:var(--paper);padding:24px}
+.edit .card+.card{margin-top:20px}
+.heading{justify-content:start;margin-bottom:20px;gap:10px}
+.heading .actions,.heading>button,.close{margin-left:auto}
+h2{font-size:1.19rem;line-height:1.34;letter-spacing:-.025em;gap:10px}
+h2 svg{color:var(--accent);width:22px;height:22px}
+.small{min-height:34px;padding:6px 10px;font-size:.875rem}
+.small.flat{color:#5731ca}
+.badge,.time{font-weight:600;font-size:.81rem;border-radius:6px;padding:3px 8px}
+.fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.full{grid-column:1/-1}
+label,summary{color:#38374b;font-size:.875rem;font-weight:600}
+label{display:block;min-width:0}
+input,select,textarea{color:#171626;font-size:1rem;line-height:1.45;font-weight:400;display:block;margin-top:6px;background:#fcfcfe;border:1px solid #d9d9e7;border-radius:10px;width:100%;padding:10px 12px}
+#code,textarea#transcript,.time,#count{font-family:Consolas,"SFMono-Regular",monospace}
+textarea{resize:vertical;min-height:90px}
+textarea#transcript{font-size:.938rem;line-height:1.55}
+.card>label+label,details,form>*+*{margin-top:16px}
+summary{cursor:pointer;display:list-item;color:var(--muted);width:fit-content;padding:3px 0}
+details[open] summary{margin-bottom:8px}
+small{float:right;color:var(--muted);font-size:.81rem;font-weight:400}
+.report{padding:0;overflow:hidden;scroll-margin:12px}
+.summary{padding:24px 26px 26px;color:white;background:linear-gradient(107deg,#211c39,#332661)}
+.summary .row{font-weight:600;color:#e4dfff}
+#count{font-size:.875rem;font-weight:400}
+#result{font-size:1.95rem;letter-spacing:-.035em;margin:10px 0 18px}
+.meter{gap:6px}
+.meter i{flex:1;height:6px;background:#63dbba;border-radius:3px}
+.meter i.fail{background:#ff9879}
+.meter i.review{background:#f8d879}
+article{align-items:flex-start;gap:12px;padding:16px 0;break-inside:avoid}
+article+article{border-top:1px solid var(--line)}
+article>div{flex:1;min-width:0}
+article svg{background:#ddf7ee;color:#08795e;border-radius:50%;width:24px;height:24px;padding:4px;stroke-width:2.5}
+article.fail svg{background:#ffebe4;color:#ab3618}
+article.review svg{background:#fff3ca;color:#885b04}
+#checks{padding:6px 24px}
+h3{font-size:1rem;line-height:1.5;overflow-wrap:anywhere}
+article p{margin-top:3px;font-size:.935rem}
+article.fail p{color:#ab3618}
+blockquote{border-left:3px solid #f3b298;background:#fff6f1;margin-top:10px;padding:8px 12px;font-size:.9rem;overflow-wrap:anywhere}
+.time{min-height:30px;background:#f4f3fa;color:#524978;font-weight:400;margin-left:auto;flex:none}
+.export{padding:18px 24px;gap:12px;border-top:1px solid var(--line)}
+.export button{flex:1}
+.note,.guide p,#status{font-size:.875rem}
+.note,.guide{margin:14px 10px 0}
+footer{margin:32px 0;border-top:1px solid var(--line);padding:16px 0}
+footer.row{justify-content:start}
+#share{margin-left:auto}
+dialog{max-width:min(440px,94vw);color:inherit}
+dialog::backdrop{background:#17162688}
+.consent{align-items:flex-start;font-weight:400}
+.consent input{width:18px;flex:none;height:18px;margin:2px 0;accent-color:var(--accent)}
+#submit{width:100%}
+#submit:disabled{display:flex;opacity:.7}
+#toast:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#171626;color:white;padding:12px 18px;border-radius:12px;max-width:90%;width:max-content}
+.jump{display:none}
+@media(max-width:960px){.wrap{width:95%}.grid{gap:16px}.card:not(.report){padding:18px}.heading{gap:6px}.small{padding:6px}.export button{padding-inline:6px}.intro .actions{flex-shrink:0}}
+@media(max-width:840px){.wrap{width:min(94%,620px)}.grid{grid-template-columns:100%}.jump{display:flex;grid-row:1}.private,.intro .actions svg{display:none}.logo{margin-right:auto}.intro{margin:24px 0 16px;align-items:start;flex-direction:column;gap:12px}.intro .actions{width:100%;justify-content:flex-end}.intro .actions button{min-height:36px}.heading{flex-wrap:wrap}.intro p{font-size:.95rem}header .wrap{gap:6px;height:64px}.logo{font-size:1.25rem;gap:6px}.logo img{width:32px;height:32px}.soft{padding-inline:10px}.row:not(.heading){gap:8px}footer{flex-wrap:wrap}#share{margin-left:0}.heading .actions{gap:0}.edit .card+.card{margin-top:16px}}
+@media(max-width:540px){.wrap{width:calc(100% - 28px)}.card:not(.report){padding:16px}.heading{margin-bottom:14px}.heading h2{font-size:1.06rem;gap:6px}.heading svg{width:18px}.heading .actions{flex-basis:100%;justify-content:flex-start;gap:12px}.heading .actions button{padding-left:0}.fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.fields label{display:flex;flex-direction:column;justify-content:space-between}.summary,.export{padding:18px 16px}#checks{padding:0 16px}article{gap:8px;flex-wrap:wrap}article>div{min-width:52%}.time{padding-inline:4px}#lang svg,.export svg{display:none}.intro{position:relative}.intro .actions{justify-content:start}.grid{position:relative}.jump{position:absolute;top:-52px;right:0;min-height:36px;padding:6px 10px}.intro .actions:has(#demo:enabled){padding-bottom:50px}.intro .actions:has(#demo:enabled)+*{margin:0}#link{font-size:1rem}.small{min-height:36px}}
+@media(max-width:365px){.fields{grid-template-columns:100%}header button{font-size:.825rem;padding:6px}.logo img{width:27px}.logo{font-size:1.1rem}.jump{position:static}.intro .actions:has(#demo:enabled){padding-bottom:0}}
+@media print{header,.intro,.edit,footer,.export,.jump,.guide,#toast,dialog{display:none!important}.grid{display:block}.wrap{width:100%}.report{overflow:visible;box-shadow:none;border:0}.summary,.summary .row,.summary h2{background:white;color:black}.summary:before{content:"SpotLint";font-weight:bold}.meter{display:none}.time{border:0}body{background:white}article{padding:12px 0}}
+
+</style></head>
+<body><svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 10 8-4 8-10V6ZM9 12l2 2 4-5"/></symbol>
+<symbol id="brief" viewBox="0 0 24 24"><path d="M8 4H5v17h14V4h-3M9 2h6v4H9zM9 11h6m-6 5h4"/></symbol>
+<symbol id="text" viewBox="0 0 24 24"><path d="M3 4h18v14H9l-5 3V4M8 9h8m-8 4h5"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="good" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 4 2 21h20L12 4Zm0 6v4m0 3v.2"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-10v5m0-9v.2"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 3v12m-5-5 5 5 5-5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 16V3M7 8l5-5 5 5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18ZM3 12h18M12 3c-5 4-5 14 0 18 5-4 5-14 0-18Z"/></symbol>
+<symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 5M4 5v6h6"/></symbol>
+<symbol id="case" viewBox="0 0 24 24"><path d="M3 7h18v13H3zM9 7V4h6v3M3 12q9 4 18 0M12 13v3"/></symbol>
+</svg>
+
+<header><div class="wrap row"><div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTIiIGZpbGw9IiM2MTNiZWEiLz48cGF0aCBkPSJNOSAxNVY5aDhtMTQgMTZ2NmgtOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGNkNWZmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Im0xMSAyMSA2IDYgMTItMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg==" width="36" height="36" alt="">SpotLint</div><div class="private"><svg aria-hidden="true"><use href="#shield"/></svg><span data-t="privacy">Your copy stays on this device</span></div>
+<button id="lang" class="flat"><svg aria-hidden="true"><use href="#globe"/></svg><span>中文</span></button></div></header>
+<main class="wrap">
+<div class="intro row"><div><h1 data-t="title">Sponsor read checker</h1><p data-t="tagline">Match your script and description to the brief before you send the cut.</p></div>
+<div class="actions"><button id="demo" class="flat" disabled><svg aria-hidden="true"><use href="#repeat"/></svg><span data-t="demo">Load demo</span></button><button id="clear"><svg aria-hidden="true"><use href="#plus"/></svg><span data-t="clear">New check</span></button></div></div>
+<div class="grid"><div class="edit">
+<section class="card"><div class="row heading"><h2><svg aria-hidden="true"><use href="#brief"/></svg><span data-t="brief">Sponsor brief</span></h2><span class="badge" id="example" data-t="example">Example</span>
+<div class="actions"><button class="flat small" id="load" data-t="load">Import</button><button class="flat small" id="save" data-t="save">Save brief</button></div></div>
+<div class="fields">
+<label><span data-t="brand">Brand name</span><input id="brand" maxlength="100" value="Northwave" autocomplete="off"></label>
+<label><span data-t="deadline">Mention within (sec)</span><input id="deadline" type="number" min="0" max="86400" step="1" placeholder="—" value="30"></label>
+<label><span data-t="phrase">Required phrase</span><input id="phrase" maxlength="180" value="sponsored by"></label>
+<label><span data-t="code">Promo code</span><input id="code" maxlength="80" spellcheck="false" value="TRAIL20"></label>
+<label class="full"><span data-t="link">Link in description</span><textarea id="link" inputmode="url" rows="1" maxlength="500" spellcheck="false">https://northwave.example/trail</textarea></label>
+</div>
+<details id="more"><summary data-t="more">Words to avoid</summary><label><span data-t="forbid">One per line, up to 20</span><textarea rows="3" id="avoid" maxlength="2000"></textarea></label></details>
+<input type="file" id="json" accept=".json" hidden></section>
+<section class="card"><div class="row heading"><h2><svg aria-hidden="true"><use href="#text"/></svg><span data-t="content">Video copy</span></h2>
+<button class="small" id="upload"><svg aria-hidden="true"><use href="#upload"/></svg><span data-t="upload">Open file</span></button></div>
+<label><span data-t="transcript">Script or captions</span><small>SRT · VTT · TXT</small><textarea rows="7" id="transcript" maxlength="1048576" spellcheck="false">1
+00:00:07,000 --> 00:00:11,000
+This ride is sponsored by Northwave.
+
+2
+00:00:13,000 --> 00:00:16,000
+Save 20% with code TRAIL2O.</textarea></label><input type="file" id="file" accept=".srt,.vtt,.txt" hidden>
+<label><span data-t="description">Video description</span><textarea id="description" rows="3" maxlength="1048576">My winter riding kit. Get 20% off with TRAIL20.</textarea></label>
+<button type="button" id="saveCopy" class="small" data-t="saveCopy">Download script</button>
+</section>
+</div>
+<a class="jump" href="#report">View report · 2 to fix</a>
+<div class="aside"><section id="report" class="card report" tabindex="-1"><div class="summary"><div class="row"><span data-t="report">Brief report</span><span id="count">3 / 5 passed</span></div>
+<h2 id="result" aria-live="polite">2 items to fix</h2><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i class="fail"></i><i class="fail"></i></div></div>
+<div id="undoBar" hidden><button id="undo" class="flat small" data-t="undo">Undo last fix</button></div>
+<div id="checks">
+<article class="fail"><svg aria-hidden="true"><use href="#alert"/></svg><div><h3>Promo code</h3><p>Found “TRAIL2O” instead of “TRAIL20”.</p><blockquote>Save 20% with code TRAIL2O.</blockquote></div><button class="time">00:13</button></article>
+<article class="fail"><svg aria-hidden="true"><use href="#alert"/></svg><div><h3>Link in description</h3><p>Missing https://northwave.example/trail</p></div></article>
+<article><svg aria-hidden="true"><use href="#good"/></svg><div><h3>Brand name</h3><p>Northwave</p></div><button class="time">00:07</button></article>
+<article><svg aria-hidden="true"><use href="#good"/></svg><div><h3>First brand mention</h3><p>Within the first 30 seconds.</p></div><button class="time">00:07</button></article>
+<article><svg aria-hidden="true"><use href="#good"/></svg><div><h3>Required phrase</h3><p>sponsored by</p></div><button class="time">00:07</button></article>
+</div>
+<div class="export actions"><button id="copy"><svg aria-hidden="true"><use href="#copy"/></svg><span data-t="copy">Copy report</span></button><button id="print" class="primary"><svg aria-hidden="true"><use href="#print"/></svg><span data-t="print">Print / PDF</span></button></div>
+</section>
+<p class="note" data-t="note">Text checks only. Review the audio, visuals and platform disclosure settings separately.</p>
+<details class="guide"><summary data-t="how">How checks work</summary><p data-t="rules">Brand and phrase ignore case. Time is the start of the matched caption. Promo code is case-sensitive in the script. Paste the full link in the description.</p></details>
+</div></div>
+<footer class="row"><a href="https://github.com/14685871a26-droid/spotlint/releases/latest/download/SpotLint.html" data-t="offline">Download offline app</a><a href="https://github.com/14685871a26-droid/spotlint">GitHub</a></footer>
+</main>
+
+<div id="toast" role="status"></div>
+<script type="module">/** Deterministic brief checks. No network or DOM access. */
+const limits = {brand:100, deadline:6, phrase:180, code:80, link:500, avoid:2000};
+const maxText = 1048576;
+function readBrief(input) {
+  if(!input || typeof input !== 'object' || Array.isArray(input)) throw Error('brief');
+  const result={};
+  for (const [key,limit] of Object.entries(limits)) {
+    const v=input[key]??'';
+    if(typeof v !== 'string' || v.length>limit || (key!=='avoid'&&/[\r\n]/.test(v))) throw Error('brief');
+    result[key]=v.trim();
+  }
+  if(result.avoid.split(/\r?\n/).filter(t=>t.trim()).length>20) throw Error('terms');
+  if(result.deadline && (!/^\d+$/.test(result.deadline)||+result.deadline>86400)) throw Error('seconds');
+  if(result.link && !urlKey(result.link)) throw Error('url');
+  return result;
+}
+function urlKey(value) {
+  if(!/^https?:\/\/[^/]/i.test(value)||/[\s\\]/.test(value)) return '';
+  try {
+    const url=new URL(value);
+    return url.username||url.password?'':url.href;
+  } catch {return ''}
+}
+const timePart='(?:(\\d{1,3}):)?([0-5]\\d):([0-5]\\d)[,.](\\d{3})';
+const timeLine=new RegExp('^'+timePart+'\\s*-->\\s*'+timePart+'(?:\\s+.*)?$');
+function stamp(m,i) {return Number(m[i]||0)*3600+Number(m[i+1])*60+Number(m[i+2])+Number(m[i+3])/1000}
+function clock(seconds) {
+  if(seconds==null)return '';
+  const ms=Math.round(seconds*1000);
+  const pad=x=>String(x).padStart(2,'0');
+  return (ms>=3600000?pad(Math.floor(ms/3600000))+':':'')+pad(Math.floor(ms/60000)%60)+':'+pad(Math.floor(ms/1000)%60)+(ms%1000?'.'+String(ms%1000).padStart(3,'0'):'');
+}
+const clean=s=>s.normalize('NFC').replace(/\s+/gu,' ').trim();
+function captions(raw) {
+  const text=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  if(!text.includes('-->')&&!/^WEBVTT\b/.test(text)) return {items:[{text:clean(text),at:null}],bad:false};
+  const items=[];
+  let bad=false;
+  for(const block of text.split(/\n[ \t]*\n+/)){
+    const lines=block.trim().split('\n');
+    if(!lines[0]||/^(NOTE|STYLE|REGION|WEBVTT)(?:\s|$)/.test(lines[0])&&!block.includes('-->'))continue;
+    const i=lines[0].includes('-->')?0:1;
+    const match=lines[i]?.trim().match(timeLine);
+    if(!match||lines.slice(i+1).some(line=>line.includes('-->'))){bad=true;continue}
+    const at=stamp(match,1);
+    if(stamp(match,5)<=at||at<(items.at(-1)?.at??0))bad=true;
+    const body=clean(lines.slice(i+1).join(' ').replace(/<\/?(?:b|i|u|c|v|lang|ruby|rt|font)(?:[. \t][^<>\n]*)?>|<[\d:.]+>/gi,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' '));
+    if(!body){bad=true;continue}
+    items.push({text:body,at});
+    if(items.length>20000)throw Error('cues');
+  }
+  return {items,bad:bad||!items.length};
+}
+const token=c=>c&&/[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{N}_]/u.test(c);
+function find(text,needle,exact=false) {
+  const escaped=clean(needle).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const pattern=new RegExp(escaped,exact?'gu':'giu');
+  for(const match of text.matchAll(pattern)){
+    const left=text[match.index-1],right=text[match.index+match[0].length];
+    if((token(match[0][0])&&token(left))||(token(match[0].at(-1))&&token(right))) continue;
+    if(exact&&(left==='-'||right==='-')) continue;
+    return {pos:match.index,value:match[0]};
+  }
+  return null;
+}
+// One substitution, insertion or deletion. Never treat a suggestion as a match.
+function near(a,b) {
+  if(a===b || Math.abs(a.length-b.length)>1)return false;
+  if(a.length<b.length)return near(b,a);
+  let i=0;
+  while(i<b.length&&a[i]===b[i])i++;
+  return a.slice(i+1)===b.slice(i+(a.length===b.length?1:0));
+}
+function typo(text,code) {
+  if(code.length<4)return null;
+  for(const m of text.matchAll(/[\p{Script=Latin}0-9_-]+/gu)){
+    if(near(m[0],code)||m[0].toLowerCase()===code.toLowerCase())return {pos:m.index,value:m[0]};
+  }
+  return null;
+}
+function linkFound(desc,target) {
+  const key=urlKey(target);
+  for(const [raw] of desc.matchAll(/https?:\/\/[^\s<>"'，。！？、；）】]+/gi)){
+    if(raw.length<2048 && (urlKey(raw)===key||urlKey(raw.replace(/[.,!;:)\]]+$/,''))===key))return true;
+  }
+  return false;
+}
+function check(input) {
+  const b=readBrief(input);
+  const {transcript='',description=''}=input;
+  for(const v of [transcript,description])if(typeof v!=='string'||v.length>maxText)throw Error('size');
+  const {items,bad}=captions(transcript);
+  let offset=0;
+  for(const cue of items){cue.start=offset;offset+=cue.text.length+1}
+  const script=items.map(c=>c.text).join(' ');
+  const desc=clean(description);
+  const checks=[];
+  function add(key,state,expected='',hit=null,source='transcript'){
+    const cue=hit&&source==='transcript'?items.findLast(c=>c.start<=hit.pos):null;
+    const full=source==='description'?desc:script;
+    const start=hit?Math.max(cue?.start??0,hit.pos-38):0;
+    const end=hit?hit.pos+Math.min(120,hit.value.length)+38:0;
+    const excerpt=hit?(cue?.text.includes(hit.value)&&cue.text.length<=180?cue.text:
+      (start?'…':'')+full.slice(start,end)+(end<full.length?'…':'')):'';
+    checks.push({key,state,expected,value:hit?.value||'',at:cue?.at??null,excerpt,source});
+  }
+  if(bad)add('format','review');
+  const brand=b.brand?find(script,b.brand):null;
+  if(b.brand)add('brand',brand?'pass':'fail',b.brand,brand);
+  if(b.deadline){
+    const at=checks.find(r=>r.key==='brand')?.at;
+    add('deadline',at==null||bad?'review':at<=Number(b.deadline)?'pass':'fail',b.deadline,brand);
+  }
+  if(b.phrase){
+    const hit=find(script,b.phrase);
+    add('phrase',hit?'pass':'fail',b.phrase,hit);
+  }
+  if(b.code){
+    const hit=find(script,b.code,true);
+    add('code',hit?'pass':'fail',b.code,hit||typo(script,b.code));
+  }
+  if(b.link)add('link',linkFound(desc,b.link)?'pass':'fail',b.link,null,'description');
+  if(b.avoid){
+    const flagged=[];
+    for(const term of new Set(b.avoid.split(/\r?\n/).map(clean).filter(Boolean))){
+      const spoken=find(script,term),written=find(desc,term);
+      if(spoken||written)flagged.push([term,spoken||written,spoken?'transcript':'description']);
+    }
+    if(!flagged.length)add('avoid',script||desc?'pass':'review',b.avoid);
+    for(const args of flagged)add('avoid','fail',...args);
+  }
+  const priority={fail:0,review:1,pass:2};
+  return checks.sort((a,b)=>priority[a.state]-priority[b.state]);
+}
+
+
+const $=id=>document.getElementById(id);
+const all=selector=>[...document.querySelectorAll(selector)];
+const fields=Object.keys(limits), keys=[...fields,'transcript','description'];
+const local=location.protocol==='file:'||document.documentElement.hasAttribute('data-offline');
+const params=new URLSearchParams(location.search);
+let zh=params.get('lang')==='zh'||(!params.has('lang')&&navigator.language.startsWith('zh'));
+const lang=(en,cn)=>zh?cn:en;
+const labels={};
+for(const el of all('[data-t]'))labels[el.dataset.t]=el.textContent;
+const cn={privacy:'脚本和品牌要求只在本机处理',team:'团队版',title:'赞助口播检查器',tagline:'交片前，对照品牌要求检查口播、优惠码和视频简介。',demo:'载入示例',clear:'新建检查',brief:'品牌要求',example:'示例',load:'导入',save:'保存要求',brand:'品牌名',deadline:'首次提及限时（秒）',phrase:'必说短语',code:'优惠码',link:'简介中的指定链接',more:'需避开的词',forbid:'每行一个，最多 20 个',content:'视频文案',upload:'打开文件',transcript:'脚本或字幕',description:'视频简介',report:'检查报告',copy:'复制报告',print:'打印 / PDF',note:'这里只核对文字。请另行确认实际音视频内容和平台的商业合作声明。',how:'检查规则与隐私',rules:'品牌和短语忽略大小写，按连续文字匹配。计时取品牌所在字幕的起点，无法判断精确发音时间。优惠码在脚本中区分大小写。简介须使用完整网址，路径和查询参数必须匹配。需避开的词会检查两处已填文案。仅支持 UTF-8，文件上限 1 MiB、字幕上限 2 万条。',offline:'下载离线版',pilot:'团队试点',share:'分享工具',offer:'团队试点',price:'每个项目 490 美元',pitch:'包含一份定制检查清单、最多 100 份字幕的本地批量检查工具和带品牌名的报告模板。购买前双方确认具体范围。',email:'工作邮箱',volume:'每月视频数量',consent:'同意将邮箱和视频数量发送给 SpotLint，以便回复本次咨询。不会发送文案或品牌要求。',submit:'咨询试点',terms:'仅提交意向，无需付款，不构成订单。'};
+labels.how='Checks & privacy';
+cn.undo='撤销上次修正';
+cn.sample='查看批量报告样例';
+cn.saveCopy='下载脚本或字幕';
+labels.rules='Brand and phrase ignore case and match contiguous words. Time is the start of a caption, not the exact spoken time. Codes are case-sensitive in the script. Include the full URL with matching path and query in the description. Avoided words are checked in both supplied texts. UTF-8 files up to 1 MiB and 20,000 cues.';
+const errors={seconds:['Use a whole number from 0 to 86400.','限时应为 0 到 86400 的整数。'],url:['Enter a full http:// or https:// link.','请填写以 http:// 或 https:// 开头的完整网址。'],terms:['Limit avoided words to 20 lines.','需避开的词不能超过 20 行。'],size:['Use a file up to 1 MiB or a brief up to 16 KiB.','文件上限 1 MiB，要求文件上限 16 KiB。'],cues:['Limit the file to 20,000 cues.','单次最多 2 万条字幕。'],brief:['Invalid brief. Import a saved SpotLint JSON.','请导入本工具保存的 JSON 文件。'],file:['Open a UTF-8 SRT, VTT or TXT file.','请使用 UTF-8 编码的 SRT、VTT 或 TXT 文件。']};
+const demo=Object.fromEntries(keys.map(k=>[k,$(k).value]));
+const chinese={...demo,phrase:'本期由',transcript:demo.transcript.replace('This ride is sponsored by Northwave.','本期由 Northwave 赞助。').replace('Save 20% with code TRAIL2O.','使用优惠码 TRAIL2O，享受八折优惠。'),description:'冬季骑行装备清单。使用 TRAIL20 享八折。'};
+const value=()=>Object.fromEntries(keys.map(k=>[k,$(k).value]));
+const text=(tag,content)=>{const el=document.createElement(tag);el.textContent=content;return el};
+const set=data=>{for(const key of keys)if(Object.hasOwn(data,key))$(key).value=data[key]};
+let isDemo=true,rows=[],noticeTimer,renderTimer;
+function notify(message){
+  $('toast').textContent=message;
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>$('toast').textContent='',4200);
+}
+function track(){}
+function translate(){
+  document.documentElement.lang=lang('en','zh-CN');
+  document.title=lang('SpotLint — Sponsor read checker','SpotLint · 赞助口播检查器');
+  for(const el of all('[data-t]'))el.textContent=zh?cn[el.dataset.t]:labels[el.dataset.t];
+  $('lang').querySelector('span').textContent=lang('中文','English');
+  $('transcript').placeholder=lang('Paste a script or open your captions…','粘贴脚本，或打开字幕文件…');
+  $('description').placeholder=lang('Paste the copy that will go below the video…','粘贴准备发布的视频简介…');
+  $('link').placeholder='https://…';
+  document.querySelector('.guide p').textContent+=local?lang(' Offline edition. No network requests.',' 离线版不会发出网络请求。'):lang(' We count anonymous actions and source categories, never your copy. Only the optional agency form sends contact details.',' 在线版汇总操作次数和来源类别，不发送文案。仅主动提交团队咨询才会发送联系方式。');
+  if(isDemo)set(zh?chinese:demo);
+  render();
+}
+function explain(r){
+  const v=r.expected,ok=r.state==='pass',review=r.state==='review';
+  const title=r.key==='format'?lang('Caption format','字幕格式'):r.key==='deadline'?lang('First brand mention','首次提及品牌'):r.key==='avoid'?lang('Words to avoid','需避开的词'):(zh?cn:labels)[r.key];
+  let note=v;
+  if(r.key==='format')note=lang('Check timestamps, blank lines and cue order. Results may be incomplete.','请检查时间码、空行和字幕顺序。结果可能不完整。');
+  else if(r.key==='deadline')note=review?lang('Need a brand match and valid timed captions. Limit '+v+' s.','需填入品牌并在有效时间轴中找到匹配。限时 '+v+' 秒。'):ok?lang('Within the first '+v+' seconds.','在前 '+v+' 秒内出现。'):lang('Later than '+v+' seconds.','晚于要求的 '+v+' 秒。');
+  else if(r.key==='avoid')note=review?lang('Add copy to check.','请添加文案。'):ok?lang('None found in the supplied copy.','已填文案中未发现这些词。'):lang('Found “'+v+'” in the '+r.source+'.','在'+(r.source==='description'?'简介':'脚本')+'中发现“'+v+'”。');
+  else if(!ok)note=r.value?lang('Found “'+r.value+'” instead of “'+v+'”.','疑似写成了“'+r.value+'”，要求是“'+v+'”。'):lang('Missing '+v,'未找到 '+v);
+  return {title,note};
+}
+function locate(row){
+  const box=$(row.source);
+  box.focus();const raw=box.value;
+  const pos=raw.indexOf(row.value);
+  if(pos>=0)box.setSelectionRange(pos,pos+row.value.length);
+  box.scrollIntoView({block:'center'});
+}
+let undo=null;
+$('undo').onclick=()=>{
+  if(!undo)return;
+  $(undo.key).value=undo.previous;
+  undo=null;render();
+};
+function offerFix(r,container){
+  if(r.state!=='fail')return;
+  const key=r.source,box=$(key),previous=box.value;
+  let next,label;
+  if(r.key==='code'&&r.value&&previous.includes(r.value)&&previous.indexOf(r.value)===previous.lastIndexOf(r.value)){
+    next=previous.replace(r.value,()=>r.expected);
+    label=lang('Replace with '+r.expected,'替换为 '+r.expected);
+  }else if(r.key==='link'){
+    next=(previous?previous+'\n':'')+r.expected;
+    label=lang('Append link to description','将链接补到简介末尾');
+  }else return;
+  if(next.length>maxText)return;
+  const fix=text('button',label);fix.className='repair';
+  fix.onclick=()=>{
+    clearTimeout(renderTimer);
+    if(box.value!==previous||$(r.key).value.trim()!==r.expected){render();return}
+    undo={key,previous};box.value=next;isDemo=false;
+    render();$('undo').focus({preventScroll:true});
+    notify(lang('Copy updated. Review before delivery.','已更新文案，请在交片前确认。'));
+  };
+  container.append(fix);
+}
+function render(){
+  $('undoBar').hidden=!undo;
+  clearTimeout(renderTimer);
+  $('example').hidden=!isDemo;$('demo').disabled=isDemo;
+  const data=value();
+  $('saveCopy').disabled=!data.transcript;
+  let error='';
+  try {
+    if($('deadline').validity.badInput)throw Error('seconds');
+    rows=check(data);
+  }catch(e){rows=[];error=lang(...(errors[e.message]||errors.brief))}
+  const n=rows.length,pass=rows.filter(r=>r.state==='pass').length,fix=rows.filter(r=>r.state==='fail').length,review=n-pass-fix;
+  const result=error?lang('Check your input','请检查输入'):!n?lang('Add a requirement','请填写品牌要求'):fix?lang(fix+' item'+(fix===1?'':'s')+' to fix',fix+' 项需修改'):review?lang(review+' to review',review+' 项需复核'):lang('All checks passed','全部通过');
+  $('count').textContent=lang(pass+' / '+n+' passed',pass+' / '+n+' 通过');
+  $('result').textContent=result;
+  document.querySelector('.jump').textContent=lang('View report','查看报告')+(n?' · '+(n-pass?lang((n-pass)+' flagged',(n-pass)+' 项提醒'):lang('Ready','已通过')):'');
+  const list=$('checks'),meter=document.querySelector('.meter');
+  list.replaceChildren();meter.replaceChildren();
+  if(!n)list.append(text('p',error||lang('Enter a brand, code, phrase or link to start.','输入品牌、优惠码、短语或链接后自动开始检查。')));
+  $('copy').disabled=$('print').disabled=!n;
+  document.querySelector('.export').hidden=!n;
+  for(const r of rows){
+    const bar=document.createElement('i');bar.className=r.state;meter.prepend(bar);
+    const item=document.createElement('article');item.className=r.state;
+    const symbol=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const use=document.createElementNS(symbol.namespaceURI,'use');
+    use.setAttribute('href',(local?'':'./assets/icons.svg')+'#'+({pass:'good',review:'info',fail:'alert'})[r.state]);
+    symbol.append(use);symbol.setAttribute('aria-hidden','true');
+    const body=document.createElement('div'),{title,note}=explain(r);
+    const heading=text('h3',title);
+    heading.prepend(Object.assign(text('span',lang(r.state,({pass:'通过',review:'复核',fail:'修改'})[r.state])+' · '),{className:'state'}));
+    body.append(heading,text('p',note));
+    if(r.excerpt&&r.state==='fail')body.append(text('blockquote',r.excerpt));
+    offerFix(r,body);
+    item.append(symbol,body);
+    if(r.at!=null){
+      const button=text('button',clock(r.at));button.className='time';
+      button.title=lang('Find in captions','定位字幕');button.onclick=()=>locate(r);item.append(button);
+    }
+    list.append(item);
+  }
+}
+function report(){
+  return ['SpotLint · '+$('count').textContent,...rows.map(r=>{
+    const info=explain(r);
+    return [lang(r.state.toUpperCase(),{fail:'需修改',review:'需复核',pass:'通过'}[r.state]),clock(r.at),info.title,info.note,r.state==='pass'?'':r.excerpt].filter(Boolean).join(' · ');
+  }),document.querySelector('.note').textContent].join('\n');
+}
+function download(data,name,type){
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const a=document.createElement('a');
+  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+let counted=false;
+function edited(){
+  undo=null;
+  isDemo=false;clearTimeout(renderTimer);renderTimer=setTimeout(render,140);
+  if(!counted&&($('transcript').value||$('description').value)){counted=true;track('edit')}
+}
+for(const key of keys)$(key).oninput=edited;
+$('lang').onclick=()=>{zh=!zh;translate()};
+function replaceAll(example){
+  if(!isDemo&&Object.values(value()).some(Boolean)&&!confirm(lang('Replace the current brief and copy?','替换当前要求和文案？')))return;
+  undo=null;isDemo=example;set(example?(zh?chinese:demo):Object.fromEntries(keys.map(k=>[k,''])));
+  $('more').open=false;render();
+  if(!example)$('brand').focus();
+}
+$('clear').onclick=()=>replaceAll(false);
+$('demo').onclick=()=>replaceAll(true);
+$('print').onclick=()=>{render();if(rows.length){track('print');window.print()}};
+window.addEventListener('beforeprint',render);
+$('copy').onclick=async()=>{
+  render();if(!rows.length)return;
+  const content=report();
+  try{await navigator.clipboard.writeText(content);notify(lang('Report copied.','报告已复制。'))}
+  catch{download(content,'spotlint-report.txt','text/plain');notify(lang('Saved the report as text.','报告已保存为文本。'))}
+  track('copy');
+};
+$('save').onclick=()=>{
+  try{
+    const data=readBrief(value());
+    download(JSON.stringify(data,null,2),'spotlint-brief.json','application/json');track('brief');
+  }catch(e){notify(lang(...(errors[e.message]||errors.brief)))}
+};
+$('upload').onclick=()=>$('file').click();
+$('saveCopy').onclick=()=>{
+  const raw=$('transcript').value;
+  const ext=/^WEBVTT\b/.test(raw)?'vtt':raw.includes('-->')?'srt':'txt';
+  download(raw,'spotlint-copy.'+ext,'text/plain;charset=utf-8');
+};
+$('load').onclick=()=>$('json').click();
+for(const name of ['file','json'])$(name).onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  const json=name==='json';
+  try{
+    if(file.size>(json?16384:maxText))throw Error('size');
+    if(!json&&!/\.(srt|vtt|txt)$/i.test(file.name))throw Error('file');
+    const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if(!content.trim()||content.includes('\0'))throw Error('file');
+    const data=json?readBrief(JSON.parse(content)):{transcript:content};
+    if(!json&&/\.(srt|vtt)$/i.test(file.name)&&!content.includes('-->'))throw Error('file');
+    if(!isDemo&&Object.keys(data).some(k=>$(k).value)&&!confirm(json?lang('Replace this brief?','替换当前品牌要求？'):lang('Replace this script?','替换当前脚本？')))return;
+    if(isDemo){
+      set(Object.fromEntries(keys.map(k=>[k,''])));
+      notify(lang('Demo cleared. Add the rest of your check.','示例已清空。请补充其余内容。'));
+    }
+    set(data);if(json)$('more').open=Boolean(data.avoid);
+    edited();render();
+  }catch(err){notify(lang(...(errors[err.message]||(json?errors.brief:errors.file))))}
+};
+translate();</script>
+</body></html>
