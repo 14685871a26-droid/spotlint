@@ -17,11 +17,11 @@
 Choose **New check** and fill in only the requirements you need. Paste a script or open an SRT, WebVTT or TXT file. Add the copy that will go below the video. Save a JSON brief for a repeat campaign. Use the included examples for a dry run.
 
 - Brand and required wording ignore case. A mention deadline uses cue start time. Plain text gets a manual timing check.
-- Codes are case-sensitive. Similar spellings only count as suggestions.
+- Codes are case-sensitive. A code inside a URL does not count as a spoken mention. If a code with digits appears alongside a one-character typo, review the conflicting spelling in the script or description.
 - Links must match the full URL in the description, including the path and tracking parameters.
 - Add words to avoid, one per line. Checks cover the supplied copy only.
 
-The individual checker is free. The offline HTML file works in a modern browser with JavaScript enabled. No installation, login or cloud processing. Inputs stay in the current page. Save what you need before closing it.
+The individual checker is free. The [standalone web edition](https://14685871a26-droid.github.io/spotlint/) and offline HTML file work in a modern browser with JavaScript enabled. No installation, login or cloud processing. Inputs stay in the current page. Save what you need before closing it.
 
 This is a text check. Verify sound, on-screen graphics, landing pages and disclosure settings yourself. Do not post client files or contact details in public issues.
 

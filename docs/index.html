@@ -176,6 +176,7 @@ const limits = {brand:100, deadline:6, phrase:180, code:80, link:500, avoid:2000
 const maxText = 1048576;
 function readBrief(input) {
   if(!input || typeof input !== 'object' || Array.isArray(input)) throw Error('brief');
+  if(Object.keys(input).some(k=>!Object.hasOwn(limits,k)&&!['transcript','description'].includes(k)))throw Error('brief');
   const result={};
   for (const [key,limit] of Object.entries(limits)) {
     const v=input[key]??'';
@@ -247,9 +248,13 @@ function near(a,b) {
 function typo(text,code) {
   if(code.length<4)return null;
   for(const m of text.matchAll(/[\p{Script=Latin}0-9_-]+/gu)){
-    if(near(m[0],code)||m[0].toLowerCase()===code.toLowerCase())return {pos:m.index,value:m[0]};
+    if(m[0]!==code&&(near(m[0],code)||m[0].toLowerCase()===code.toLowerCase()))return {pos:m.index,value:m[0]};
   }
   return null;
+}
+function withoutUrls(text){
+  // Preserve offsets for cue evidence while excluding codes embedded in links.
+  return text.replace(/https?:\/\/[^\s<>"'，。！？、；）】]+/gi,s=>' '.repeat(s.length));
 }
 function linkFound(desc,target) {
   const key=urlKey(target);
@@ -289,8 +294,15 @@ function check(input) {
     add('phrase',hit?'pass':'fail',b.phrase,hit);
   }
   if(b.code){
-    const hit=find(script,b.code,true);
-    add('code',hit?'pass':'fail',b.code,hit||typo(script,b.code));
+    const speech=withoutUrls(script);
+    const hit=find(speech,b.code,true);
+    const variant=typo(speech,b.code);
+    add('code',hit?'pass':'fail',b.code,hit||variant);
+    if(/\d/.test(b.code)){
+      if(hit&&variant)add('variant','review',b.code,variant);
+      const stray=typo(withoutUrls(desc),b.code);
+      if(stray)add('variant','review',b.code,stray,'description');
+    }
   }
   if(b.link)add('link',linkFound(desc,b.link)?'pass':'fail',b.link,null,'description');
   if(b.avoid){
@@ -324,6 +336,10 @@ cn.saveCopy='下载脚本或字幕';
 labels.rules='Brand and phrase ignore case and match contiguous words. Time is the start of a caption, not the exact spoken time. Codes are case-sensitive in the script. Include the full URL with matching path and query in the description. Avoided words are checked in both supplied texts. UTF-8 files up to 1 MiB and 20,000 cues.';
 const errors={seconds:['Use a whole number from 0 to 86400.','限时应为 0 到 86400 的整数。'],url:['Enter a full http:// or https:// link.','请填写以 http:// 或 https:// 开头的完整网址。'],terms:['Limit avoided words to 20 lines.','需避开的词不能超过 20 行。'],size:['Use a file up to 1 MiB or a brief up to 16 KiB.','文件上限 1 MiB，要求文件上限 16 KiB。'],cues:['Limit the file to 20,000 cues.','单次最多 2 万条字幕。'],brief:['Invalid brief. Import a saved SpotLint JSON.','请导入本工具保存的 JSON 文件。'],file:['Open a UTF-8 SRT, VTT or TXT file.','请使用 UTF-8 编码的 SRT、VTT 或 TXT 文件。']};
 const demo=Object.fromEntries(keys.map(k=>[k,$(k).value]));
+labels.rules+=' A code inside a URL is not spoken evidence. Similar variants of codes with digits are flagged for manual review in both fields.';
+cn.rules+=' 链接中的优惠码不算作口播。含数字的优惠码若有相似拼写，会在脚本和简介中提示复核。';
+labels.pitch='One custom checklist, a double-click offline checker for up to 100 scripts per batch, plus branded PDF and CSV exports. Confirm scope before purchase.';
+cn.pitch='包含一份定制检查清单、双击即用的本地批量检查工具、带项目名的打印报告与 CSV 导出。每批最多 100 份字幕，购买前双方确认范围。';
 const chinese={...demo,phrase:'本期由',transcript:demo.transcript.replace('This ride is sponsored by Northwave.','本期由 Northwave 赞助。').replace('Save 20% with code TRAIL2O.','使用优惠码 TRAIL2O，享受八折优惠。'),description:'冬季骑行装备清单。使用 TRAIL20 享八折。'};
 const value=()=>Object.fromEntries(keys.map(k=>[k,$(k).value]));
 const text=(tag,content)=>{const el=document.createElement(tag);el.textContent=content;return el};
@@ -350,6 +366,10 @@ function translate(){
 function explain(r){
   const v=r.expected,ok=r.state==='pass',review=r.state==='review';
   const title=r.key==='format'?lang('Caption format','字幕格式'):r.key==='deadline'?lang('First brand mention','首次提及品牌'):r.key==='avoid'?lang('Words to avoid','需避开的词'):(zh?cn:labels)[r.key];
+  if(r.key==='variant')return {
+    title:r.source==='description'?lang('Possible code conflict in description','简介中疑似有另一优惠码'):lang('Possible code conflict in script','口播中疑似有另一优惠码'),
+    note:lang('Check “'+r.value+'” against “'+v+'”.','请核对“'+r.value+'”是否应为“'+v+'”。')
+  };
   let note=v;
   if(r.key==='format')note=lang('Check timestamps, blank lines and cue order. Results may be incomplete.','请检查时间码、空行和字幕顺序。结果可能不完整。');
   else if(r.key==='deadline')note=review?lang('Need a brand match and valid timed captions. Limit '+v+' s.','需填入品牌并在有效时间轴中找到匹配。限时 '+v+' 秒。'):ok?lang('Within the first '+v+' seconds.','在前 '+v+' 秒内出现。'):lang('Later than '+v+' seconds.','晚于要求的 '+v+' 秒。');
@@ -424,7 +444,7 @@ function render(){
     const heading=text('h3',title);
     heading.prepend(Object.assign(text('span',lang(r.state,({pass:'通过',review:'复核',fail:'修改'})[r.state])+' · '),{className:'state'}));
     body.append(heading,text('p',note));
-    if(r.excerpt&&r.state==='fail')body.append(text('blockquote',r.excerpt));
+    if(r.excerpt&&r.state!=='pass')body.append(text('blockquote',r.excerpt));
     offerFix(r,body);
     item.append(symbol,body);
     if(r.at!=null){
