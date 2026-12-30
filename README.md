@@ -33,10 +33,18 @@ Your editor fixed the code and the link. Did the new cut still hit the deadline?
 
 [Video handoff checklist](https://spotlint.chalky-tern-0388.chatgpt.site/guide) · [Example campaign report](https://spotlint.chalky-tern-0388.chatgpt.site/sample.html) · [Ask about a custom agency pilot](https://spotlint.chalky-tern-0388.chatgpt.site/?via=github#agency)
 
+## For podcast editors
+
+The host reads the correct code. The episode notes still say WALK2O. [Follow the two-cut example](examples/podcast/) or [download the bilingual VTT files, notes and brief](https://github.com/14685871a26-droid/spotlint/releases/download/v1.1.2/SpotLint-Podcast.zip). You can check a sponsor segment without sharing the recording. Listen back to verify the spoken words and exact timing.
+
+## Offline access
+
 Open the hosted checker online first. On supported devices, use your browser's install or home screen option. The app keeps a spare copy of the checker in browser storage. Export your work before leaving. Use the downloadable HTML if you need a backup independent of your browser cache.
 
 ## 中文
 
 交片前，把品牌要求和字幕、视频简介放在一起核对。点击时间码定位口播，修正优惠码，补上指定链接。支持中英文界面、SRT、VTT、TXT、导出报告和离线使用。请另行检查实际录音、画面和平台声明。
+
+播客剪辑也可以用。[下载两版口播字幕、节目简介和要求模板](https://github.com/14685871a26-droid/spotlint/releases/download/v1.1.2/SpotLint-Podcast.zip)，[按步骤核对](examples/podcast/)简介里的错码和赞助商首次出现时间。
 
 [观看 32 秒演示](https://spotlint.chalky-tern-0388.chatgpt.site/zh-guide#watch) · [对比两版字幕](https://spotlint.chalky-tern-0388.chatgpt.site/compare?lang=zh#comparison) · [交片清单和模板](https://spotlint.chalky-tern-0388.chatgpt.site/zh-guide) · [团队试点](https://spotlint.chalky-tern-0388.chatgpt.site/?lang=zh&via=github#agency)
