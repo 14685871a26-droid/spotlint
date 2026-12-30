@@ -18,9 +18,9 @@
 
 Choose **New check** and fill in only the requirements you need. Paste a script or open an SRT, WebVTT or TXT file. Add the copy that will go below the video. Save a JSON brief for a repeat campaign. Use the included examples for a dry run.
 
-- Brand and required wording ignore case. A mention deadline uses cue start time. Plain text gets a manual timing check.
-- Codes are case-sensitive. A code inside a URL does not count as a spoken mention. If a code with digits appears alongside a one-character typo, review the conflicting spelling in the script or description.
-- Links must match the full URL in the description, including the path and tracking parameters.
+- Brand and required wording ignore case. A deadline uses the first matching cue's start time. Plain text needs a manual timing check. The checker skips addresses that begin with HTTP, HTTPS or www when looking for spoken words.
+- Codes are case-sensitive. Look for case conflicts and possible one-character typos in codes with digits. These hints need human review.
+- Paste the full link in the description, including the path and tracking parameters. Quotation marks and common Chinese punctuation around the link are fine. A www address alone cannot satisfy a link that requires HTTPS.
 - Add words to avoid, one per line. Checks cover the supplied copy only.
 
 The individual checker is free. The [standalone web edition](https://14685871a26-droid.github.io/spotlint/) and offline HTML file work in a modern browser with JavaScript enabled. No installation, login or cloud processing. Inputs stay in the current page. Save what you need before closing it.

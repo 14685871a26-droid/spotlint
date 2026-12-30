@@ -248,21 +248,27 @@ function near(a,b) {
   while(i<b.length&&a[i]===b[i])i++;
   return a.slice(i+1)===b.slice(i+(a.length===b.length?1:0));
 }
-function typo(text,code) {
+function typo(text,code,caseOnly=false) {
   if(code.length<4)return null;
+  const lower=code.toLowerCase();
   for(const m of text.matchAll(/[\p{Script=Latin}0-9_-]+/gu)){
-    if(m[0]!==code&&(near(m[0],code)||m[0].toLowerCase()===code.toLowerCase()))return {pos:m.index,value:m[0]};
+    if(m[0]===code||Math.abs(m[0].length-code.length)>1)continue;
+    const word=m[0].toLowerCase();
+    if(word===lower||(!caseOnly&&near(word,lower)))return {pos:m.index,value:m[0]};
   }
   return null;
 }
+const address=/(?:https?:\/\/|www\.)[^\s<>"'“”‘’「」『』《》〈〉，。！？、；）】]+/gi;
 function withoutUrls(text){
   // Preserve offsets for cue evidence while excluding codes embedded in links.
-  return text.replace(/https?:\/\/[^\s<>"'，。！？、；）】]+/gi,s=>' '.repeat(s.length));
+  return text.replace(address,s=>' '.repeat(s.length));
 }
 function linkFound(desc,target) {
   const key=urlKey(target);
-  for(const [raw] of desc.matchAll(/https?:\/\/[^\s<>"'，。！？、；）】]+/gi)){
-    if(raw.length<2048 && (urlKey(raw)===key||urlKey(raw.replace(/[.,!;:)\]]+$/,''))===key))return true;
+  for(const match of desc.matchAll(address)){
+    const raw=match[0];
+    if(token(desc[match.index-1]))continue;
+    if(raw.length<2048 && (urlKey(raw)===key||urlKey(raw.replace(/[.,!;:)\]…]+$/,''))===key))return true;
   }
   return false;
 }
@@ -299,13 +305,13 @@ function check(input) {
   }
   if(b.code){
     const hit=find(speech,b.code,true);
-    const variant=typo(speech,b.code);
+    // With ordinary words as codes, spelling neighbors are often unrelated prose.
+    const lettersOnly=!/\d/.test(b.code);
+    const variant=typo(speech,b.code,Boolean(hit)&&lettersOnly);
     add('code',hit?'pass':'fail',b.code,hit||variant);
-    if(/\d/.test(b.code)){
-      if(hit&&variant)add('variant','review',b.code,variant);
-      const stray=typo(withoutUrls(desc),b.code);
-      if(stray)add('variant','review',b.code,stray,'description');
-    }
+    if(hit&&variant)add('variant','review',b.code,variant);
+    const stray=typo(withoutUrls(desc),b.code,lettersOnly);
+    if(stray)add('variant','review',b.code,stray,'description');
   }
   if(b.link)add('link',linkFound(desc,b.link)?'pass':'fail',b.link,null,'description');
   if(b.avoid){
