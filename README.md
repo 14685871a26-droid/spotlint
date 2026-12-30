@@ -4,6 +4,8 @@
 
 [Try the live demo](https://spotlint.chalky-tern-0388.chatgpt.site/?via=github) · [中文试用](https://spotlint.chalky-tern-0388.chatgpt.site/?lang=zh&via=github) · [Download the offline app](https://github.com/14685871a26-droid/spotlint/releases/latest/download/SpotLint.html)
 
+[Watch both fixes in 32 seconds](https://spotlint.chalky-tern-0388.chatgpt.site/guide#watch) · [下载双语演示视频 · MP4](https://github.com/14685871a26-droid/spotlint/releases/download/v1.1.0/SpotLint.mp4)
+
 ## A 20-second test
 
 1. The sample sponsor wants `TRAIL20`. At 00:13 the last character is an O. The link is missing from the description too.
@@ -35,4 +37,4 @@ Open the hosted checker online first. On supported devices, use your browser's i
 
 交片前，把品牌要求和字幕、视频简介放在一起核对。点击时间码定位口播，修正优惠码，补上指定链接。支持中英文界面、SRT、VTT、TXT、导出报告和离线使用。请另行检查实际录音、画面和平台声明。
 
-[交片清单和模板](https://spotlint.chalky-tern-0388.chatgpt.site/zh-guide) · [团队试点](https://spotlint.chalky-tern-0388.chatgpt.site/?lang=zh&via=github#agency)
+[观看 32 秒演示](https://spotlint.chalky-tern-0388.chatgpt.site/zh-guide#watch) · [交片清单和模板](https://spotlint.chalky-tern-0388.chatgpt.site/zh-guide) · [团队试点](https://spotlint.chalky-tern-0388.chatgpt.site/?lang=zh&via=github#agency)
