@@ -1,0 +1,34 @@
+# SpotLint
+
+**Catch the wrong promo code before you deliver the cut.** Check a sponsor read against a brief without uploading unpublished captions.
+
+[Try the live demo](https://spotlint.chalky-tern-0388.chatgpt.site/?via=github) · [中文试用](https://spotlint.chalky-tern-0388.chatgpt.site/?lang=zh&via=github) · [Download the offline app](https://github.com/14685871a26-droid/spotlint/releases/latest/download/SpotLint.html)
+
+## A 20-second test
+
+1. The sample sponsor wants `TRAIL20`. At 00:13 the last character is an O. The link is missing from the description too.
+2. Click the timestamp to find the typo. Replace the code, then append the expected link.
+3. All five checks should pass. Undo a change, copy the review or print it as a PDF.
+
+[![SpotLint reviewing a sponsor read](demo.png)](https://spotlint.chalky-tern-0388.chatgpt.site/?via=demo)
+
+## Use it with your own cut
+
+Choose **New check** and fill in only the requirements you need. Paste a script or open an SRT, WebVTT or TXT file. Add the copy that will go below the video. Save a JSON brief for a repeat campaign. Use the included examples for a dry run.
+
+- Brand and required wording ignore case. A mention deadline uses cue start time. Plain text gets a manual timing check.
+- Codes are case-sensitive. Similar spellings only count as suggestions.
+- Links must match the full URL in the description, including the path and tracking parameters.
+- Add words to avoid, one per line. Checks cover the supplied copy only.
+
+The individual checker is free. The offline HTML file works in a modern browser with JavaScript enabled. No installation, login or cloud processing. Inputs stay in the current page. Save what you need before closing it.
+
+This is a text check. Verify sound, on-screen graphics, landing pages and disclosure settings yourself. Do not post client files or contact details in public issues.
+
+## For producers
+
+[Example campaign report](https://spotlint.chalky-tern-0388.chatgpt.site/sample.html) · [Ask about a custom agency pilot](https://spotlint.chalky-tern-0388.chatgpt.site/?via=github#agency)
+
+## 中文
+
+交片前，把品牌要求和字幕、视频简介放在一起核对。点击时间码定位口播，修正优惠码，补上指定链接。支持中英文界面、SRT、VTT、TXT、导出报告和离线使用。请另行检查实际录音、画面和平台声明。
