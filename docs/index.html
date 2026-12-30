@@ -209,7 +209,7 @@ function captions(raw) {
   const text=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   if(!text.includes('-->')&&!/^WEBVTT\b/.test(text)) return {items:[{text:clean(text),at:null}],bad:false};
   const items=[];
-  let bad=false;
+  let bad=false,cursor=0;
   for(const block of text.split(/\n[ \t]*\n+/)){
     const lines=block.trim().split('\n');
     if(!lines[0]||/^(NOTE|STYLE|REGION|WEBVTT)(?:\s|$)/.test(lines[0])&&!block.includes('-->'))continue;
@@ -217,10 +217,13 @@ function captions(raw) {
     const match=lines[i]?.trim().match(timeLine);
     if(!match||lines.slice(i+1).some(line=>line.includes('-->'))){bad=true;continue}
     const at=stamp(match,1);
+    const marker=lines[i].trim();
+    const rawStart=raw.indexOf(marker,cursor)+marker.length;
+    cursor=rawStart;
     if(stamp(match,5)<=at||at<(items.at(-1)?.at??0))bad=true;
     const body=clean(lines.slice(i+1).join(' ').replace(/<\/?(?:b|i|u|c|v|lang|ruby|rt|font)(?:[. \t][^<>\n]*)?>|<[\d:.]+>/gi,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' '));
     if(!body){bad=true;continue}
-    items.push({text:body,at});
+    items.push({text:body,at,rawStart});
     if(items.length>20000)throw Error('cues');
   }
   return {items,bad:bad||!items.length};
@@ -280,21 +283,21 @@ function check(input) {
     const end=hit?hit.pos+Math.min(120,hit.value.length)+38:0;
     const excerpt=hit?(cue?.text.includes(hit.value)&&cue.text.length<=180?cue.text:
       (start?'…':'')+full.slice(start,end)+(end<full.length?'…':'')):'';
-    checks.push({key,state,expected,value:hit?.value||'',at:cue?.at??null,excerpt,source});
+    checks.push({key,state,expected,value:hit?.value||'',at:cue?.at??null,rawStart:cue?.rawStart??0,excerpt,source});
   }
   if(bad)add('format','review');
-  const brand=b.brand?find(script,b.brand):null;
+  const speech=withoutUrls(script);
+  const brand=b.brand?find(speech,b.brand):null;
   if(b.brand)add('brand',brand?'pass':'fail',b.brand,brand);
   if(b.deadline){
     const at=checks.find(r=>r.key==='brand')?.at;
     add('deadline',at==null||bad?'review':at<=Number(b.deadline)?'pass':'fail',b.deadline,brand);
   }
   if(b.phrase){
-    const hit=find(script,b.phrase);
+    const hit=find(speech,b.phrase);
     add('phrase',hit?'pass':'fail',b.phrase,hit);
   }
   if(b.code){
-    const speech=withoutUrls(script);
     const hit=find(speech,b.code,true);
     const variant=typo(speech,b.code);
     add('code',hit?'pass':'fail',b.code,hit||variant);
@@ -333,11 +336,12 @@ labels.how='Checks & privacy';
 cn.undo='撤销上次修正';
 cn.sample='查看批量报告样例';
 cn.saveCopy='下载脚本或字幕';
+cn.guide='交片指南';
 labels.rules='Brand and phrase ignore case and match contiguous words. Time is the start of a caption, not the exact spoken time. Codes are case-sensitive in the script. Include the full URL with matching path and query in the description. Avoided words are checked in both supplied texts. UTF-8 files up to 1 MiB and 20,000 cues.';
 const errors={seconds:['Use a whole number from 0 to 86400.','限时应为 0 到 86400 的整数。'],url:['Enter a full http:// or https:// link.','请填写以 http:// 或 https:// 开头的完整网址。'],terms:['Limit avoided words to 20 lines.','需避开的词不能超过 20 行。'],size:['Use a file up to 1 MiB or a brief up to 16 KiB.','文件上限 1 MiB，要求文件上限 16 KiB。'],cues:['Limit the file to 20,000 cues.','单次最多 2 万条字幕。'],brief:['Invalid brief. Import a saved SpotLint JSON.','请导入本工具保存的 JSON 文件。'],file:['Open a UTF-8 SRT, VTT or TXT file.','请使用 UTF-8 编码的 SRT、VTT 或 TXT 文件。']};
 const demo=Object.fromEntries(keys.map(k=>[k,$(k).value]));
-labels.rules+=' A code inside a URL is not spoken evidence. Similar variants of codes with digits are flagged for manual review in both fields.';
-cn.rules+=' 链接中的优惠码不算作口播。含数字的优惠码若有相似拼写，会在脚本和简介中提示复核。';
+labels.rules+=' Words inside a URL do not count as spoken mentions. Similar variants of codes with digits are flagged for manual review in both fields.';
+cn.rules+=' 链接中的文字不算作口播。含数字的优惠码若有相似拼写，会在脚本和简介中提示复核。';
 labels.pitch='One custom checklist, a double-click offline checker for up to 100 scripts per batch, plus branded PDF and CSV exports. Confirm scope before purchase.';
 cn.pitch='包含一份定制检查清单、双击即用的本地批量检查工具、带项目名的打印报告与 CSV 导出。每批最多 100 份字幕，购买前双方确认范围。';
 const chinese={...demo,phrase:'本期由',transcript:demo.transcript.replace('This ride is sponsored by Northwave.','本期由 Northwave 赞助。').replace('Save 20% with code TRAIL2O.','使用优惠码 TRAIL2O，享受八折优惠。'),description:'冬季骑行装备清单。使用 TRAIL20 享八折。'};
@@ -353,6 +357,7 @@ function notify(message){
 function track(){}
 function translate(){
   document.documentElement.lang=lang('en','zh-CN');
+  if($('guide'))$('guide').href=lang('./guide.html','./zh-guide.html');
   document.title=lang('SpotLint — Sponsor read checker','SpotLint · 赞助口播检查器');
   for(const el of all('[data-t]'))el.textContent=zh?cn[el.dataset.t]:labels[el.dataset.t];
   $('lang').querySelector('span').textContent=lang('中文','English');
@@ -380,8 +385,10 @@ function explain(r){
 function locate(row){
   const box=$(row.source);
   box.focus();const raw=box.value;
-  const pos=raw.indexOf(row.value);
-  if(pos>=0)box.setSelectionRange(pos,pos+row.value.length);
+  const pos=raw.indexOf(row.value,row.rawStart);
+  const next=raw.indexOf('-->',row.rawStart);
+  if(pos>=0&&(next<0||pos<next))box.setSelectionRange(pos,pos+row.value.length);
+  else box.setSelectionRange(row.rawStart,Math.min(raw.length,row.rawStart+row.value.length+1));
   box.scrollIntoView({block:'center'});
 }
 let undo=null;

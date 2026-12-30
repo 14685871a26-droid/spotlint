@@ -27,8 +27,12 @@ This is a text check. Verify sound, on-screen graphics, landing pages and disclo
 
 ## For producers
 
-[Example campaign report](https://spotlint.chalky-tern-0388.chatgpt.site/sample.html) · [Ask about a custom agency pilot](https://spotlint.chalky-tern-0388.chatgpt.site/?via=github#agency)
+[Video handoff checklist](https://spotlint.chalky-tern-0388.chatgpt.site/guide) · [Example campaign report](https://spotlint.chalky-tern-0388.chatgpt.site/sample.html) · [Ask about a custom agency pilot](https://spotlint.chalky-tern-0388.chatgpt.site/?via=github#agency)
+
+Open the hosted checker online first. On supported devices, use your browser's install or home screen option. The app keeps a spare copy of the checker in browser storage. Export your work before leaving. Use the downloadable HTML if you need a backup independent of your browser cache.
 
 ## 中文
 
 交片前，把品牌要求和字幕、视频简介放在一起核对。点击时间码定位口播，修正优惠码，补上指定链接。支持中英文界面、SRT、VTT、TXT、导出报告和离线使用。请另行检查实际录音、画面和平台声明。
+
+[交片清单和模板](https://spotlint.chalky-tern-0388.chatgpt.site/zh-guide) · [团队试点](https://spotlint.chalky-tern-0388.chatgpt.site/?lang=zh&via=github#agency)
